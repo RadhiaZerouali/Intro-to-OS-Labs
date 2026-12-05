@@ -1,0 +1,73 @@
+Lab 4 answers - Radhia Zerouali - Group 01
+
+PART 0
+Q1: The first prints [] and the second [srv01], because a child process only receives exported variables.
+Q2: export PATH="$PATH:$HOME/lab4/tools" - it adds my folder to PATH, where the shell searches for commands.
+Q3: A malicious program named like a real command (e.g. ls) could run by mistake. I type ./script.sh instead.
+Q4: !! repeats the last command, and Ctrl+R searches the history backwards.
+
+PART 1
+Q1: out.txt got /etc/hostname (stdout); err.txt got the "cannot access" error (stderr).
+Q2: The second command printed the error on the screen. 2>&1 copied where stdout pointed at that moment (the screen), before stdout was sent to b.txt.
+Q3: ls /nonexistent /etc/hostname &> all.txt
+Q4: wc -l server.log => 24 requests. cut -d' ' -f2 server.log | sort -u | wc -l => 5 different IPs.
+Q5: cut -d' ' -f5 server.log | sort | uniq -c | sort -rn => 200 is the most frequent (8 times).
+Q6: grep ' 403$' server.log | cut -d' ' -f2 | uniq -c => 10.0.0.9, 7 errors.
+Q7: grep ' 404$' server.log | cut -d' ' -f4 | sort -u => /missing.html and /old/page.html.
+Q8: awk '$5>=500' server.log | wc -l => 3
+Q9: grep -cE '[45][0-9]{2}$' server.log => 13
+Q10: grep -c POST server.log => 3. grep -cE '^08:0[4-6]' server.log => 6.
+Q11: cut -d' ' -f2 server.log | sort | uniq -c | sort -rn | tee ipcount.txt | head -n 1 => 10.0.0.9 (7 requests).
+Q12: sed 's/10\.0\.0\./net-/' server.log > anon.log ; grep -c 'net-9 ' anon.log => 7
+
+PART 2
+Q1: find . -name "*.log" => old.log, big.log, app.log
+Q2: find . -type f -size +2k => ./logs/big.log
+Q3: find . -type f -mtime +7 => a.tmp, c.tmp, old.log
+Q4: find . -type f -name "*.tmp" -mtime +7 -exec rm {} \; then find . -name "*.tmp" => only ./tmp/b.tmp remains.
+Q5: find . -name "*.log" -exec wc -c {} \; | sort -n
+Q6: notes.txt and hard.txt share the same inode. The link count (2) says the file has two names.
+Q7: The first character is l: it is a symbolic link.
+Q8: cat hard.txt shows "version 1" (same inode, data still exists). cat soft.txt fails with "No such file or directory" (it points to a name that no longer exists).
+Q9: /etc, /var (/var/log, /var/spool), /home, /tmp.
+Q10: /bin is a symbolic link to /usr/bin.
+
+PART 3
+Q1: root UID is 0. awk -F: '$3>=1000 && $3<60000 {print $1}' /etc/passwd
+Q2: /bin/bash. 40 accounts use nologin.
+Q3: /etc/group
+Q4: 2 = setgid, 7 = owner rwx, 7 = group rwx, 0 = others none. The letter s shows the 2.
+Q5: Deleting depends on the folder permissions, and tester (group member) had rwx. The second time the sticky bit (chmod 3770, letter T) prevented it.
+Q6: 640 and 750. With umask 027 new files get 640.
+Q7: sudo rm -r /tmp/team ; sudo deluser --remove-home tester ; sudo groupdel labteam
+
+PART 4
+Q1: The process with NI 10 uses the least CPU. NI = nice value (priority). In RN, R = running, N = low priority.
+Q2: kill sends SIGTERM (15); kill -9 sends SIGKILL (9).
+Q3: SIGTERM lets the program clean up before exiting.
+Q4: pgrep -c printed 0, echo $? printed 1 (no match).
+Q5: Column available. Load average = last 1, 5 and 15 minutes (0.77, 1.17, 1.45).
+Q6: With kill -9 the trap would not run, because SIGKILL cannot be caught.
+
+PART 5
+Q1: if [ $# -eq 0 ]; then   Shell said: [1: command not found
+Q2: count=0 (no spaces). Shell said: count: command not found
+Q3: The for loop was missing done. Shell said: unexpected end of file
+Q4: ~/backups did not exist; 2> /dev/null hid the tar error and the counter still increased.
+Q5: [ "$count" -gt 0 ]
+Q6: systemctl is-active cron prints active, exit status 0.
+Q7: ip -brief addr ; my IP is 192.168.8.101
+Q8: -t TCP, -u UDP, -l listening, -n numbers instead of names.
+
+PART 6
+Task 1: awk '$5==403 {print $2}' server.log | sort | uniq -c | awk '$1>3 {print $2, $1}' > suspects.txt
+Task 2: yes > /dev/null & ; renice -n 15 -p $! ; kill $! ; pgrep yes ; echo $? => 1
+Task 3: tar -czf evidence.tar.gz server.log suspects.txt ; tar -tzf evidence.tar.gz
+Task 4: ln server.log server.bak ; ls -li server.log server.bak (same inode, link count 2)
+Task 5: block.sh prints "IP is a suspect: BLOCK" (exit 0), "IP is not a suspect" (exit 1), usage on stderr (exit 2).
+
+HOMEWORK
+Q3: ./healthcheck.sh run | tee ~/lab4/report.txt ; ./logstats.sh server.log >> ~/lab4/report.txt
+Q4: find /var/log -type f -size +100k 2>/dev/null | wc -l => 35
+Q5: du -sh ~/* 2>/dev/null | sort -rh | head -n 5
+Q6: A hard link is another name for the same file (same inode): after ln a.txt b.txt, deleting a.txt keeps the data via b.txt. A symbolic link is a shortcut to a name: after ln -s a.txt c.txt, deleting a.txt breaks c.txt.
